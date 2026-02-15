@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { Board } from './entities/board.entity';
-import { CreateBoardRequest, CreateBoardResponse } from './dto/create-board.dto';
 import { randomUUID } from 'crypto';
+import { CreateBoardRequest, CreateBoardResponse } from './dto/create-board.dto';
+import { FindBoardResponse } from './dto/find-board.dto';
 import { BoardStatus } from './entities/board-status.enum';
+import { Board } from './entities/board.entity';
 
 @Injectable()
 export class BoardsService {
@@ -26,5 +27,24 @@ export class BoardsService {
       status: board.status,
     }
     return response;
+  }
+
+  findAllBoards(): FindBoardResponse[] {
+    return this.boards.map(
+      (board): FindBoardResponse => ({
+        id: board.id,
+        title: board.title,
+        description: board.description,
+        status: board.status,
+      }),
+    );
+  }
+
+  findBoard(id: string): FindBoardResponse {
+    const board = this.boards.find((board) => board.id === id);
+    if (!board) {
+      throw new Error('Board not found');
+    }
+    return board;
   }
 }
