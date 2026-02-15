@@ -1,7 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post } from '@nestjs/common';
 import { BoardsService } from './boards.service';
 import { CreateBoardRequest, CreateBoardResponse } from './dto/create-board.dto';
 import { FindBoardResponse } from './dto/find-board.dto';
+import { UpdateBoardRequest, UpdateBoardResponse } from './dto/update-board.dto';
 
 @Controller('boards')
 export class BoardsController {
@@ -26,5 +27,14 @@ export class BoardsController {
   findBoard(@Param('id') id: string): FindBoardResponse {
     const response = this.boardsService.findBoard(id);
     return response;
+  }
+
+  @Patch(':id')
+  @HttpCode(200)
+  updateBoard(
+    @Param('id') id: string,
+    @Body() updateBoardDto: UpdateBoardRequest
+  ): UpdateBoardResponse {
+    return this.boardsService.updateBoard(id, updateBoardDto);
   }
 }

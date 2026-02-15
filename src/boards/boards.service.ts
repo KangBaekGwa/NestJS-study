@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { CreateBoardRequest, CreateBoardResponse } from './dto/create-board.dto';
 import { FindBoardResponse } from './dto/find-board.dto';
+import { UpdateBoardRequest, UpdateBoardResponse } from './dto/update-board.dto';
 import { BoardStatus } from './entities/board-status.enum';
 import { Board } from './entities/board.entity';
 
@@ -46,5 +47,26 @@ export class BoardsService {
       throw new Error('Board not found');
     }
     return board;
+  }
+
+  updateBoard(id: string, request: UpdateBoardRequest): UpdateBoardResponse {
+    const board = this.findBoard(id);
+    
+    if (request.title) {
+        board.title = request.title;
+    }
+    if (request.description) {
+        board.description = request.description;
+    }
+    if (request.status) {
+        board.status = request.status;
+    }
+
+    return {
+      id: board.id,
+      title: board.title,
+      description: board.description,
+      status: board.status,
+    };
   }
 }
