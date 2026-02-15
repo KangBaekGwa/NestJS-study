@@ -69,4 +69,9 @@ export class BoardsService {
       status: board.status,
     };
   }
+
+  deleteBoard(id: string): void {
+    const found = this.findBoard(id);
+    this.boards = this.boards.filter((board) => board.id !== found.id);
+  }
 }
