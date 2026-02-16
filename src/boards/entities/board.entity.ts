@@ -5,4 +5,5 @@ export class Board {
   title: string;
   description: string;
   status: BoardStatus;
+  priority: number;
 }

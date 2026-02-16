@@ -13,4 +13,7 @@ export class FindBoardResponse {
 
   @ApiProperty({ enum: BoardStatus, example: BoardStatus.PUBLIC, description: 'The status of the board' })
   status: BoardStatus;
+
+  @ApiProperty({ example: 3, description: 'The priority of the board' })
+  priority: number;
 }

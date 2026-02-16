@@ -55,4 +55,13 @@ export class BoardsController {
   deleteBoard(@Param('id') id: string): void {
     this.boardsService.deleteBoard(id);
   }
+
+  @Get('/priority/:priority')
+  @ApiOperation({ summary: 'Find boards by priority' })
+  @ApiResponse({ status: 200, description: 'Return boards with the specified priority.', type: [FindBoardResponse] })
+  @HttpCode(200)
+  findBoardsByPriority(@Param('priority') priority: number): FindBoardResponse[] {
+    const response = this.boardsService.findBoardsByPriority(priority);
+    return response;
+  }
 }
