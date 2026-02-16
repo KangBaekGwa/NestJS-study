@@ -1,60 +1,72 @@
-import { Injectable } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBoardRequest, CreateBoardResponse } from './dto/create-board.dto';
 import { FindBoardResponse } from './dto/find-board.dto';
 import { UpdateBoardRequest, UpdateBoardResponse } from './dto/update-board.dto';
+
+import { BoardsRepository } from './boards.repository';
 import { BoardStatus } from './entities/board-status.enum';
-import { Board } from './entities/board.entity';
 
 @Injectable()
 export class BoardsService {
-  private boards: Board[] = [];
+  constructor(
+    private boardsRepository: BoardsRepository,
+  ) {}
 
-  createBoard(createBoardDto: CreateBoardRequest): CreateBoardResponse {
+  async createBoard(createBoardDto: CreateBoardRequest): Promise<CreateBoardResponse> {
+
     const { title, description, priority } = createBoardDto;
-    const board: Board = {
-      id: randomUUID(),
-      title,
-      description,
+    const board = this.boardsRepository.create({
+      title: title,
+      description: description,
       status: BoardStatus.PUBLIC,
-      priority,
-    }
+      priority: priority,
+    });
 
-    this.boards.push(board);
+    await this.boardsRepository.save(board);
 
-    const response: CreateBoardResponse = {
+    return {
       id: board.id,
       title: board.title,
       description: board.description,
       status: board.status,
       priority: board.priority,
-    }
-    return response;
+    };  
   }
 
-  findAllBoards(): FindBoardResponse[] {
-    return this.boards.map(
-      (board): FindBoardResponse => ({
-        id: board.id,
-        title: board.title,
-        description: board.description,
-        status: board.status,
-        priority: board.priority,
-      }),
-    );
+  async findAllBoards(): Promise<FindBoardResponse[]> {
+    const boards = await this.boardsRepository.find();
+    return boards.map((board) => ({
+      id: board.id,
+      title: board.title,
+      description: board.description,
+      status: board.status,
+      priority: board.priority,
+    }));
   }
 
-  findBoard(id: string): FindBoardResponse {
-    const board = this.boards.find((board) => board.id === id);
+  async findBoard(id: string): Promise<FindBoardResponse> {
+    const board = await this.boardsRepository.findOneBy({ id });
+
     if (!board) {
-      throw new Error('Board not found');
+      throw new NotFoundException(`Board with ID "${id}" not found`);
     }
-    return board;
+
+    return {
+      id: board.id,
+      title: board.title,
+      description: board.description,
+      status: board.status,
+      priority: board.priority,
+    };
   }
 
-  updateBoard(id: string, request: UpdateBoardRequest): UpdateBoardResponse {
-    const board = this.findBoard(id);
-    
+  async updateBoard(id: string, request: UpdateBoardRequest): Promise<UpdateBoardResponse> {
+    const board = await this.boardsRepository.findOneBy({ id });
+
+    if (!board) {
+      throw new NotFoundException(`Board with ID "${id}" not found`);
+    }
+
     if (request.title) {
         board.title = request.title;
     }
@@ -68,6 +80,8 @@ export class BoardsService {
         board.priority = request.priority;
     }
 
+    await this.boardsRepository.save(board);
+
     return {
       id: board.id,
       title: board.title,
@@ -77,20 +91,22 @@ export class BoardsService {
     };
   }
 
-  deleteBoard(id: string): void {
-    const found = this.findBoard(id);
-    this.boards = this.boards.filter((board) => board.id !== found.id);
+  async deleteBoard(id: string): Promise<void> {
+    const result = await this.boardsRepository.delete(id);
+    
+    if (result.affected === 0) {
+        throw new NotFoundException(`Board with ID "${id}" not found`);
+    }
   }
 
-  findBoardsByPriority(priority: number): FindBoardResponse[] {
-    return this.boards
-      .filter((board) => board.priority === priority)
-      .map((board): FindBoardResponse => ({
-        id: board.id,
-        title: board.title,
-        description: board.description,
-        status: board.status,
-        priority: board.priority,
-      }));
+  async findBoardsByPriority(priority: number): Promise<FindBoardResponse[]> {
+    const boards = await this.boardsRepository.find({ where: { priority } });
+    return boards.map((board) => ({
+      id: board.id,
+      title: board.title,
+      description: board.description,
+      status: board.status,
+      priority: board.priority,
+    }));
   }
 }
